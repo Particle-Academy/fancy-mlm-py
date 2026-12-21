@@ -1,0 +1,93 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+# The repository is `fancy-mlm-py`; the distribution drops the suffix, like
+# every other Python package in the kit (publishing.md).
+name = "fancy-mlm"
+version = "0.1.0"
+description = "Multi-level referral engine: compensation plans that pay up unilevel, binary and matrix trees, plus referral codes, scan logging and permanent, audited sponsor attribution. Standard library only."
+readme = "README.md"
+# Matches every other Python package in the kit.
+requires-python = ">=3.11"
+# PEP 639: an SPDX expression, and NO license classifier.
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Particle Academy" }]
+keywords = [
+    "mlm",
+    "referral",
+    "network-marketing",
+    "downline",
+    "commissions",
+    "compensation-plan",
+    "attribution",
+    "agents",
+    "fancy",
+    "particle-academy",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial",
+    "Typing :: Typed",
+]
+
+# ZERO runtime dependencies. A CI job proves the package and its whole suite run
+# with nothing but pytest installed.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Particle-Academy/fancy-mlm-py"
+Issues = "https://github.com/Particle-Academy/fancy-mlm-py/issues"
+Source = "https://github.com/Particle-Academy/fancy-mlm-py"
+
+[dependency-groups]
+test = ["pytest>=8.0"]
+lint = ["ruff>=0.16"]
+typecheck = ["mypy>=1.11"]
+dev = [{ include-group = "test" }, { include-group = "lint" }, { include-group = "typecheck" }]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fancy_mlm"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/scripts", "/README.md", "/CHANGELOG.md", "/AGENTS.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# importlib mode pairs with src-layout: the tests exercise the INSTALLED package.
+# "../fancy-conformance/python/src" is the shared loader in the .agi envelope's
+# sibling checkout; CI points PYTHONPATH at its own pinned checkout.
+addopts = "--import-mode=importlib -ra"
+pythonpath = ["src", "../fancy-conformance/python/src"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+target-version = "py311"
+# CI checks fancy-conformance out INSIDE the workspace, at a pinned tag. It is
+# another repo's code, linted by its own CI.
+extend-exclude = [".fancy-conformance"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PT"]
+# The refusals keep the names PHP and Node give them.
+ignore = ["N818"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PT011", "PT012", "PT018", "RUF001"]
+"tests/sabotage.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["fancy_mlm"]
+mypy_path = "src"
+strict = true
