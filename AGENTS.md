@@ -69,7 +69,8 @@ progress) is `@particle-academy/fancy-mlm-ui`.
   is true, a factor of `"abc"` is 0, and an unknown `tree` climbs like
   `unilevel`. Validate a plan a person typed.
 - **Rewards are floats.** Round once, with `amount_as_int`, not with Python's
-  `round()`, which sends 2.5 to 2. An amount past 9.2e18 wraps around, as in PHP.
+  `round()`, which sends 2.5 to 2. It raises `ValueError` for an amount that is
+  NaN, infinite or past 64 bits.
 - **Guard against recursion.** If paying a reward can trigger `distribute`
   again, stop it in your sink.
 - **Rate limiting is yours.** Nothing here limits scans or lookups.

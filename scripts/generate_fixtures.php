@@ -173,7 +173,7 @@ foreach ($plans as $json) {
 $amounts = [0.0, 0.4, 0.5, 0.6, 0.49999999999999994, 0.5000000000000001, 1.4999999999999998, 2.4999999999999996,
     0.285 * 100, 1.005 * 100, 5.055 * 100, 1.255 * 1000, 19.99 * 100, 0.1 + 0.2, 1.15 * 10, 4503599627370495.5, 4503599627370496.5,
     4503599627370497.0, 9007199254740991.0, 9007199254740993.0, 9.2e18, 9.3e18, 1e19, 1.8446744073709552e19, 3.7e19, 1e25, 1e300,
-    5e-324, INF, NAN, 1e15 + 0.5, 1e14 + 0.5, 999999999999999.5, 99999.99999999999];
+    9223372036854774784.0, 9223372036854775808.0, 9223372036854777856.0, 5e-324, INF, NAN, 1e15 + 0.5, 1e14 + 0.5, 999999999999999.5, 99999.99999999999];
 for ($i = 1; $i < 60; $i++) {
     $amounts[] = $i + 0.5;
 }
@@ -182,11 +182,19 @@ for ($i = 0; $i < 200; $i++) {
     $whole = mt_rand(0, 10 ** mt_rand(1, 9));
     $amounts[] = pickOne([$whole + 0.5, $whole / 100, $whole * 1.005, $whole / 7, $whole * 0.1 * 1.5, $whole + 0.5 - 1e-9]);
 }
+// null: the PHP package refuses an amount that does not fit an integer.
+$asInt = static function (RewardComputation $reward): ?int {
+    try {
+        return $reward->amountAsInt();
+    } catch (RangeException) {
+        return null;
+    }
+};
 $rounding = [];
 foreach ($amounts as $amount) {
     foreach ([(float) $amount, -$amount] as $signed) {
         $reward = new RewardComputation('o', 'r', 1, 'm', 1.0, 'default', 1.0, 1.0, $signed);
-        $rounding[] = [bits($signed), $reward->amountAsInt()];
+        $rounding[] = [bits($signed), $asInt($reward)];
     }
 }
 
@@ -243,14 +251,14 @@ for ($n = 0; $n < 420; $n++) {
         'origin' => $origin,
         'base' => bits($base),
         'context' => (object) $context,
-        'expected' => array_map(static function (RewardComputation $r): array {
+        'expected' => array_map(static function (RewardComputation $r) use ($asInt): array {
             $row = $r->toArray();
             foreach (['baseAmount', 'tierMultiplier', 'levelFactor', 'amount'] as $float) {
                 $row[$float] = bits($row[$float]);
             }
             $row['context'] = (object) $row['context'];
 
-            return [...$row, 'asInt' => $r->amountAsInt()];
+            return [...$row, 'asInt' => $asInt($r)];
         }, $sink->paid),
     ];
     if (count($rewards) !== count($sink->paid)) {

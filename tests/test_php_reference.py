@@ -45,7 +45,7 @@ from fancy_mlm import (
 REFERENCE = json.loads((Path(__file__).parent / "fixtures" / "php-reference.json").read_text(encoding="utf-8"))
 EXPECTED_COUNTS = {
     "plans": 179,
-    "rounding": 586,
+    "rounding": 592,
     "distribute": 420,
     "programs": 246,
     "scope": 42,
@@ -107,11 +107,19 @@ def test_plan(row: dict[str, Any]) -> None:
     assert got["compression"] is expected["compression"]
 
 
+def as_int(reward: RewardComputation) -> int | None:
+    """None for an amount that is refused, as the generator writes it."""
+    try:
+        return amount_as_int(reward)
+    except ValueError:
+        return None
+
+
 def test_rounding() -> None:
     wrong = []
     for amount, expected in REFERENCE["rounding"]:
-        got = amount_as_int(RewardComputation("o", "r", 1, "m", 1.0, "default", 1.0, 1.0, unbits(amount)))
-        if got != expected or type(got) is not int:
+        got = as_int(RewardComputation("o", "r", 1, "m", 1.0, "default", 1.0, 1.0, unbits(amount)))
+        if got != expected or type(got) is not type(expected):
             wrong.append((unbits(amount), got, expected))
     assert not wrong
 
@@ -128,7 +136,7 @@ def test_distribute(row: dict[str, Any]) -> None:
         array = reward.to_array()
         for name in ("baseAmount", "tierMultiplier", "levelFactor", "amount"):
             array[name] = bits(array[name])
-        got.append({**array, "asInt": amount_as_int(reward)})
+        got.append({**array, "asInt": as_int(reward)})
     assert got == row["expected"]
     assert sink.paid == rewards
 

@@ -7,7 +7,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from fancy_mlm._php import float_to_int
+_INT_MAX = 2**63 - 1
+_INT_MIN = -(2**63)
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,15 +45,18 @@ class RewardComputation:
 def amount_as_int(reward: RewardComputation) -> int:
     """The reward as whole points or cents, half away from zero: 2.5 is 3 and -2.5 is -3.
 
-    Not Python's `round()`, which sends 2.5 to 2. An amount past the 64-bit
-    integer range wraps, as it does in PHP; keep amounts inside it.
+    Not Python's `round()`, which sends 2.5 to 2. Raises `ValueError` for an
+    amount that is NaN, infinite or past 64 bits, as the PHP package refuses it.
     """
     magnitude = abs(reward.amount)
     if not math.isfinite(magnitude):
-        return 0
+        raise ValueError(f"a reward of {reward.amount} does not fit an integer")
     whole = math.floor(magnitude)
     # Compare the fraction, never `magnitude + 0.5`: that sum rounds up on its own
     # for 0.49999999999999994.
     if magnitude - whole >= 0.5:
         whole += 1
-    return float_to_int(math.copysign(whole, reward.amount))
+    result = -whole if reward.amount < 0 else whole
+    if not _INT_MIN <= result <= _INT_MAX:
+        raise ValueError(f"a reward of {reward.amount} does not fit an integer")
+    return result

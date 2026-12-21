@@ -56,7 +56,7 @@ The Python twin of `particle-academy/fancy-mlm` (PHP, the reference) and
 ```bash
 python -m venv .venv && .venv/Scripts/python -m pip install -e . --group dev
 pytest
-python tests/sabotage.py    # 46 mutations, every one must be caught
+python tests/sabotage.py    # 48 mutations, every one must be caught
 ruff check . && ruff format --check . && mypy
 ```
 

@@ -27,14 +27,14 @@ MUTATIONS = [
     (
         "rounds half to even, as Python does",
         "reward.py",
-        "return float_to_int(math.copysign(whole, reward.amount))",
-        "return float_to_int(float(round(reward.amount)))",
+        "result = -whole if reward.amount < 0 else whole",
+        "result = round(reward.amount)",
     ),
     (
         "rounds half toward +infinity, as Math.round does",
         "reward.py",
-        "return float_to_int(math.copysign(whole, reward.amount))",
-        "return float_to_int(float(math.floor(reward.amount + 0.5)))",
+        "result = -whole if reward.amount < 0 else whole",
+        "result = math.floor(reward.amount + 0.5)",
     ),
     (
         "adds 0.5 and floors",
@@ -43,6 +43,8 @@ MUTATIONS = [
         "    whole = math.floor(magnitude + 0.5)\n",
     ),
     ("does not wrap past 64 bits", "_php.py", "return (int(value) + 2**63) % 2**64 - 2**63", "return int(value)"),
+    ("an amount past 64 bits is not refused", "reward.py", "if not _INT_MIN <= result <= _INT_MAX:", "if False:"),
+    ("refuses the smallest integer", "reward.py", "_INT_MIN = -(2**63)", "_INT_MIN = 1 - 2**63"),
     (
         "multiplies in another order",
         "tree.py",

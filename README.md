@@ -123,7 +123,7 @@ Audit rows are append-only: no method updates or deletes one.
 ## Parity
 
 The suite runs the two tables the PHP and Node packages carry (74 rows), the
-money rounding rows of fancy-conformance, and 1,728 rows written by running the
+money rounding rows of fancy-conformance, and 1,734 rows written by running the
 PHP package, with floats compared bit for bit. Where the PHP and Node packages
 differ, this one follows PHP.
 

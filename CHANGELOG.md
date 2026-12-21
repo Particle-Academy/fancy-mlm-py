@@ -19,7 +19,8 @@ First release.
 - **`CompensationPlan` and `ReferralEngine`**, which pay a reward up a
   `unilevel`, `binary` or `matrix` tree, with tier multipliers, compression and
   a loop guard. The plan JSON is the one the PHP and Node packages read.
-- **`amount_as_int`**, which rounds a reward half away from zero.
+- **`amount_as_int`**, which rounds a reward half away from zero and refuses one
+  that does not fit a 64-bit integer.
 - **`MemberRepository` and `RewardSink`**, the two ports to your own data, with
   `ArrayMemberRepository` and `CollectingRewardSink` in memory.
 - **`ReferralProgram`**: referral codes, scan logging with a keyed session hash,
@@ -28,8 +29,8 @@ First release.
 - **`AttributionStore` and `SponsorCorrectionStore`**, the storage ports, with
   `ArrayAttributionStore` in memory.
 - **Parity as a test:** the two tables the PHP and Node packages carry, the
-  rounding rows of fancy-conformance 0.64.0, 1,728 rows written by running
-  `particle-academy/fancy-mlm`, and a 46-mutation sweep in CI.
+  rounding rows of fancy-conformance 0.64.0, 1,734 rows written by running
+  `particle-academy/fancy-mlm`, and a 48-mutation sweep in CI.
 
 ### Dependencies
 
