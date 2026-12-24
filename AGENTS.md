@@ -16,10 +16,10 @@ pip install fancy-mlm
 
 ## Find it on the Fancy MCP server
 
-Not listed on the Fancy MCP catalog server
-(`https://ui.particle.academy/mcp`, MCP id `fancy-ui`) yet; it appears there
-once published. Look for it later with `search-backend-packages` (stack
-`python`). The matching React UI (downline tree, commission statement, rank
+The catalog server is `https://ui.particle.academy/mcp` (streamable HTTP, no API
+key; MCP id `fancy-ui`). This package is the registry entry `fancy-mlm-py`. Find it with
+`search-backend-packages` (stack `python`), and get the exact command with
+`install-instructions`. The matching React UI (downline tree, commission statement, rank
 progress) is `@particle-academy/fancy-mlm-ui`.
 
 ## API essentials
